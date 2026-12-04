@@ -1,0 +1,17 @@
+{
+  "name": "Gestionale Apiario",
+  "short_name": "Apiario",
+  "description": "Gestionale per l'apicoltura: arnie, visite, trattamenti, bilance, vendite e uscite.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fffbf2",
+  "theme_color": "#f5b324",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
