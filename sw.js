@@ -1,5 +1,5 @@
 // Service worker di Apiario@Turni: fa funzionare l'app anche senza rete.
-const CACHE = 'apiario-v2';
+const CACHE='apiario-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
