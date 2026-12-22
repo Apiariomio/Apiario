@@ -244,6 +244,14 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover{background:var(--wax)}
 .hr i{aspect-ratio:1;border-radius:3px;background:var(--line);position:relative;cursor:pointer;animation:fin .4s both}.hr i.no{visibility:hidden}.hr i.hf{box-shadow:inset 0 0 0 1.5px #d0021b}.hr i.td{outline:2px solid var(--ink);outline-offset:1px}
 .hr i.xs::after{content:'';position:absolute;right:-1px;top:-1px;width:4px;height:4px;border-radius:50%;background:#e06a00}
 .tb div{grid-template-columns:3.4em minmax(0,1fr) 9.5em}.leg span{display:inline-flex;align-items:center;gap:5px;margin-right:12px}.leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bscroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+#bch{display:block}#bch text{font-family:Figtree,system-ui,sans-serif}#bch .bt{font-size:13px;font-weight:800;fill:var(--ink)}#bch .ax{font-size:11px;fill:var(--mute);text-anchor:end}
+#bch .z{stroke:var(--mute);stroke-width:1;opacity:.6}#bch .cl{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+#bch .ar.neg{fill:var(--red);opacity:.13}#bch .ar.pos{fill:var(--grn);opacity:.15}#bch .cd2{fill:var(--ink)}
+#bch rect.neg{fill:var(--red)}#bch rect.pos{fill:var(--grn)}#bch .bb rect:nth-child(2){transform-box:fill-box;transform-origin:center;animation:grow .5s cubic-bezier(.2,.8,.2,1) both}
+#bch .bb rect.pos{transform-origin:bottom}#bch .bb rect.neg{transform-origin:top}#bch .bb{cursor:pointer}#bch .bb.on rect:first-child{fill:var(--hon);opacity:.25}
+#bch .fd{font-size:12px;text-anchor:middle}#bch .mo2{font-size:12px;font-weight:800;fill:var(--ink);text-transform:capitalize}#bch .dl{font-size:10.5px;fill:var(--mute);text-anchor:middle}
+.binfo{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--wax);min-height:44px}
 .fdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e0201b;vertical-align:0}
 .mos{display:grid;gap:26px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
 .msum{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line)}.msum b{color:var(--ink)}
@@ -736,18 +744,43 @@ function vBil(){const c=S.bil.cfg,R=brows(),ex=R.find(r=>r.d===TODAY)||{};
  return`<h2 class="h2">Bilance e consumi</h2>${cntCard()}<div class="card"><h3>Dati della sera</h3><form id="fb" class="fg"><label class="f"><span>Data</span><input type="date" name="d" value="${TODAY}" required></label>${inp('b1',c[0].nome+' (kg)')}${inp('b2',c[1].nome+' (kg)')}${inp('m','Media apiario (vuota = calcolata)')}<div class="row" style="grid-column:1/-1"><span class="mute small">− consumo, + importazione</span><span class="sp"></span><button class="pri">Salva giornata</button></div></form></div>
  <div class="row"><label class="f"><span>Medie sugli ultimi</span><select data-bw="1" class="inp">${[[7,'7 giorni'],[14,'14 giorni'],[30,'30 giorni'],['all','tutti i dati']].map(([v,l])=>`<option value="${v}"${String(v)===String(S.bil.win)?' selected':''}>${l}</option>`).join('')}</select></label></div>
  <div class="kpis" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">${['b1','b2','m'].map(card).join('')}</div>
- ${sec('Andamento cumulato',`<div class="legend"><span><i style="background:#e08a00"></i>${esc(c[0].nome)}</span><span><i style="background:#3b82c4"></i>${esc(c[1].nome)}</span><span><i style="background:var(--ink)"></i>Media</span></div><div class="fig"><svg id="bch" role="img" aria-label="Andamento cumulato delle bilance"></svg></div>`)}
+ <div class="card bgr"><h3>Il peso nel tempo</h3>
+ <div class="seg" role="group" aria-label="Bilancia" style="margin-bottom:8px">${[['b1',c[0].nome],['b2',c[1].nome],['m','Media']].map(([k,l])=>`<button data-act="bk" data-v="${k}" aria-pressed="${(UI.bk||'b1')===k}">${esc(l)}</button>`).join('')}</div>
+ <div class="seg" role="group" aria-label="Periodo" style="margin-bottom:10px">${[['14','2 settimane'],['30','1 mese'],['90','3 mesi'],['all','Stagione']].map(([k,l])=>`<button data-act="bp" data-v="${k}" aria-pressed="${(UI.bperi||'30')===k}">${l}</button>`).join('')}</div>
+ <div id="bsum" class="small" style="margin-bottom:6px"></div>
+ <div class="bscroll"><svg id="bch" role="img" aria-label="Andamento del peso"></svg></div>
+ <div id="binfo" class="binfo"><span class="mute small">Tocca una colonna per vedere il dettaglio.</span></div>
+ <p class="mute small" style="margin:8px 0 0"><b>In alto</b>: quanto è cambiato il peso in tutto dall’inizio del periodo. <b>In basso</b>: ogni colonna è un giorno (o una settimana, se il periodo è lungo). <span style="color:var(--grn);font-weight:700">Verde</span> = ha preso peso (importazione o umidità), <span style="color:var(--red);font-weight:700">rosso</span> = ha consumato. Il candito che registri è già tolto 🍬.</p></div>
  <div class="card"><h3>Importa dai messaggi delle 20:00</h3><p class="mute small">Incolla uno o più messaggi: riconosco date e valori di Bilancia 1, Bilancia 2 e Media.</p><textarea id="imptx" class="inp" rows="4" placeholder="02/12 Bilancia 1: -0,3 Bilancia 2: +0,1 Media: -0,1"></textarea><div class="row" style="margin-top:8px"><span class="sp"></span><button class="pri" data-act="parse">Analizza</button></div><div id="prev"></div></div>
  ${sec('Giornate registrate <span class="mute">('+R.length+')</span>',R.length?`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th class="num">${esc(c[0].nome)}</th><th class="num">${esc(c[1].nome)}</th><th class="num">Media</th><th></th></tr></thead><tbody>${[...R].reverse().slice(0,90).map(r=>`<tr><td data-l="Data">${fmt(r.d)}</td><td class="num" data-l="${esc(c[0].nome)}">${pn(r.b1)==null?'—':sgc(pn(r.b1))}</td><td class="num" data-l="${esc(c[1].nome)}">${pn(r.b2)==null?'—':sgc(pn(r.b2))}</td><td class="num" data-l="Media">${gv(r,'m')==null?'—':sgc(gv(r,'m'))}</td><td data-l=""><button data-act="bdel" data-d="${r.d}" style="min-height:36px">Elimina</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">Nessun dato.</p>')}
  <div class="card"><h3>Impostazioni bilance</h3><form id="fbs">${c.map((b,i)=>`<div class="fg" style="margin-bottom:12px"><label class="f"><span>Nome bilancia ${i+1}</span><input name="nome${i}" value="${esc(b.nome)}"></label><label class="f"><span>Arnia sulla bilancia</span><select name="h${i}"><option value="">Nessuna</option>${live().map(h=>`<option value="${h.id}"${h.id===b.h?' selected':''}>Arnia ${h.n}</option>`).join('')}</select></label><label class="f"><span>Scorte stimate (kg)</span><input name="sc${i}" inputmode="decimal" value="${esc(b.sc??'')}"></label><label class="f"><span>Riferite al</span><input type="date" name="scD${i}" value="${esc(b.scD||TODAY)}"></label><label class="f"><span>Scorta minima (kg)</span><input name="min${i}" inputmode="decimal" value="${esc(b.min??'')}"></label></div>`).join('')}<div class="row"><span class="sp"></span><button class="pri">Salva bilance</button></div></form></div>`}
 let PRE=[];
-function bchart(){const s=$('#bch');if(!s)return;const W=s.clientWidth,H=s.clientHeight,R=brows().filter(r=>diff(TODAY,r.d)<90);if(!W)return;if(!R.length){s.innerHTML=`<text x="10" y="24">I grafici compaiono con i primi dati.</text>`;return}
- const first=addD(R[0].d,-1),span=Math.max(1,diff(R[R.length-1].d,first)),K={b1:'#e08a00',b2:'#3b82c4',m:'var(--ink)'},cum={};let ys=[0];
- for(const k in K){let a=0;cum[k]=[{d:first,v:0}];R.forEach(r=>{const v=gv(r,k);if(v!=null){a+=v;cum[k].push({d:r.d,v:a})}});ys=ys.concat(cum[k].map(p=>p.v))}
- let y0=Math.min(...ys),y1=Math.max(...ys);if(y1-y0<1){y0-=.5;y1+=.5}const ml=42,mr=10,mt=10,mb=24,iw=W-ml-mr,ih=H-mt-mb,X=d=>ml+diff(d,first)/span*iw,Y=v=>mt+(1-(v-y0)/(y1-y0))*ih;
- let g=`<line x1="${ml}" x2="${ml+iw}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--mute)"/><text x="${ml-6}" y="${Y(y1)+10}" text-anchor="end">${sg(y1)}</text><text x="${ml-6}" y="${Y(0)+4}" text-anchor="end">0</text><text x="${ml-6}" y="${Y(y0)}" text-anchor="end">${sg(y0)}</text><text x="${ml}" y="${H-6}">${fmt(first)}</text><text x="${ml+iw}" y="${H-6}" text-anchor="end">${fmt(R[R.length-1].d)}</text>`;
- for(const k in K){const P=cum[k];if(P.length<2)continue;g+=`<polyline fill="none" style="stroke:${K[k]}" stroke-width="${k==='m'?3:2}" stroke-linejoin="round" points="${P.map(p=>X(p.d).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')}"/>`}
- s.innerHTML=g}
+let BCH=[];
+function bBuckets(){const k=UI.bk||'b1',P=UI.bperi||'30',R=brows().filter(r=>gv(r,k)!=null&&(P==='all'||diff(TODAY,r.d)<+P));if(!R.length)return{k,B:[]};
+ const span=diff(R[R.length-1].d,R[0].d),wk=span>45,fedOn=r=>(S.bil.adj||[]).filter(a=>a.d===r.d&&(pn(a.kg)||0)>0&&/Candito|Sciroppo/.test(a.why)).reduce((t,a)=>t+(pn(a.kg)||0)*adjW(a,k),0),B=[];
+ R.forEach(r=>{const key=wk?addD(r.d,-((pd(r.d).getDay()+6)%7)):r.d;let o=B[B.length-1];if(!o||o.key!==key){o={key,from:r.d,to:r.d,v:0,n:0,fed:0};B.push(o)}o.to=r.d;o.v+=gv(r,k)-adjOn(r,k);o.n++;o.fed+=fedOn(r)});
+ let cum=0;B.forEach(o=>{o.v=Math.round(o.v*100)/100;cum+=o.v;o.cum=Math.round(cum*100)/100});return{k,B,wk}}
+function bchart(){const s=$('#bch');if(!s)return;const box=s.parentNode,CW=box.clientWidth;if(!CW)return;const {k,B,wk}=bBuckets();BCH=B;
+ if(!B.length){s.setAttribute('width',CW);s.setAttribute('height',60);s.innerHTML=`<text x="10" y="30" class="bt">Nessun dato in questo periodo.</text>`;$('#bsum').innerHTML='';return}
+ const sl=(CW-52)/B.length,gap=Math.max(2,Math.min(6,sl*.25)),bw=Math.max(6,Math.min(30,sl-gap)),ml=40,mr=12,W=Math.max(CW,ml+mr+B.length*(bw+gap)),H=300,t0=18,t1=118,b0=150,b1=262;
+ const X=i=>ml+i*(bw+gap)+gap/2,cx=i=>X(i)+bw/2;
+ const cv=[0,...B.map(o=>o.cum)],c0=Math.min(...cv),c1=Math.max(...cv),cr=Math.max(.5,c1-c0),CY_=v=>t1-(v-c0)/cr*(t1-t0);
+ const mv=Math.max(.3,...B.map(o=>Math.abs(o.v))),zb=(b0+b1)/2,BY=v=>zb-v/mv*(b1-b0)/2;
+ let g=`<text x="${ml}" y="11" class="bt">Totale: ${sg(B[B.length-1].cum)} kg</text>
+ <line x1="${ml}" x2="${W-mr}" y1="${CY_(0)}" y2="${CY_(0)}" class="z"/><text x="${ml-6}" y="${CY_(0)+4}" class="ax">0</text>
+ ${c1>0?`<text x="${ml-6}" y="${CY_(c1)+4}" class="ax">${sg(c1)}</text>`:''}${c0<0?`<text x="${ml-6}" y="${CY_(c0)+4}" class="ax">${sg(c0)}</text>`:''}`;
+ const pts=[[ml,CY_(0)],...B.map((o,i)=>[cx(i),CY_(o.cum)])];
+ g+=`<path d="M${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L')} L${cx(B.length-1).toFixed(1)},${CY_(0).toFixed(1)} L${ml},${CY_(0).toFixed(1)}Z" class="ar ${B[B.length-1].cum<0?'neg':'pos'}"/><polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" class="cl"/>`;
+ g+=`<text x="${ml}" y="${b0-8}" class="bt">${wk?'Settimana per settimana':'Giorno per giorno'}</text><line x1="${ml}" x2="${W-mr}" y1="${zb}" y2="${zb}" class="z"/><text x="${ml-6}" y="${BY(mv)+4}" class="ax">${sg(mv)}</text><text x="${ml-6}" y="${zb+4}" class="ax">0</text><text x="${ml-6}" y="${BY(-mv)+4}" class="ax">${sg(-mv)}</text>`;
+ let lm='';B.forEach((o,i)=>{const y=BY(o.v),h=Math.abs(y-zb);
+  g+=`<g class="bb" data-act="bbar" data-i="${i}"><rect x="${X(i)-gap/2}" y="${t0}" width="${bw+gap}" height="${b1-t0+4}" fill="transparent"/><rect x="${X(i)}" y="${Math.min(y,zb)}" width="${bw}" height="${Math.max(h,1.5)}" rx="3" class="${o.v<0?'neg':'pos'}" style="animation-delay:${Math.min(i*.02,.6)}s"/><circle cx="${cx(i)}" cy="${CY_(o.cum)}" r="3" class="cd2"/>${o.fed?`<text x="${cx(i)}" y="${CY_(o.cum)-9}" class="fd">🍬</text>`:''}</g>`;
+  const m=o.from.slice(0,7);if(m!==lm){lm=m;g+=`<text x="${X(i)}" y="${H-12}" class="mo2">${MESN[+m.slice(5)-1]}</text>`}
+  if(!wk&&(B.length<=16||i%(B.length>24?3:2)===0))g+=`<text x="${cx(i)}" y="${b1+14}" class="dl">${+o.from.slice(8)}</text>`});
+ s.setAttribute('width',W);s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;box.scrollLeft=W;
+ const tot=B.reduce((a,o)=>a+o.v,0),nd=B.reduce((a,o)=>a+o.n,0),fed=B.reduce((a,o)=>a+o.fed,0);
+ $('#bsum').innerHTML=`Nel periodo: <b>${sgc(Math.round(tot*100)/100)} kg</b> in ${nd} ${nd>1?'giorni':'giorno'} · media <b>${sgc(Math.round(tot/nd*100)/100)} kg/giorno</b>${fed?` · 🍬 candito ${nf(fed)} kg (già tolto)`:''}`}
+function binfo(i){const o=BCH[i];if(!o)return;$$('.bb').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));
+ $('#binfo').innerHTML=`<b>${o.from===o.to?fmt(o.from):fmt(o.from)+' – '+fmt(o.to)}</b> · ${sgc(o.v)} kg${o.n>1?` (${sgc(Math.round(o.v/o.n*100)/100)} al giorno)`:''} · totale da inizio periodo <b>${sgc(o.cum)} kg</b>${o.fed?` · 🍬 ${nf(o.fed)} kg di candito, già tolto`:''}<br><span class="mute small">${o.v<-.05*o.n?'Hanno consumato scorte.':o.v>.05*o.n?([11,12,1,2].includes(+o.to.slice(5,7))?'Hanno preso peso: in inverno è quasi sempre umidità (pioggia, nebbia), non importazione.':'Hanno preso peso: importazione di nettare (o umidità nei giorni di pioggia).'):'Peso stabile.'}</span>`}
 
 /* ---------- conti ---------- */
 const vtot=v=>(pn(v.prezzo)||0)*(+v.n||0),utot=u=>(pn(u.prezzo)||0)*(pn(u.q)||0);
@@ -952,7 +985,7 @@ function render(){const r=route(),m=r.match(/^arnia-(\d+)$/),V={statturni:vStatT
  const top=m?'favo':['bilance','conti','registro','impostazioni','guida','stagione','fioriture','qr','cestino'].includes(r)||(r==='statturni'&&!SOLO())?'altro':(V[r]?r:'oggi');
  $$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===top?'page':'false'));
  if(gro){gro.disconnect();gro=null}if($('#comb')){gro=new ResizeObserver(comb);gro.observe($('#comb'))}
- if(bro){bro.disconnect();bro=null}if($('#bch')){bro=new ResizeObserver(bchart);bro.observe($('#bch'))}
+ if(bro){bro.disconnect();bro=null}if($('#bch')){bro=new ResizeObserver(bchart);bro.observe($('#bch').parentNode)}
  if(r==='statturni')countUp($('#view'));
  window.scrollTo(0,same?sy:0);render.last=r;tots();if(m){const h=hn(m[1]);if(h)gallery(h.id)}}
 function tots(){const f=$('#fv');if(f){const p=pn(f.elements.prezzo.value),n=+f.elements.n.value;$('#vtot').textContent=p!=null&&n>0?'Totale '+eur(p*n):''}const u=$('#fu');if(u){const p=pn(u.elements.prezzo.value),q=pn(u.elements.q.value);$('#utot').textContent=p!=null&&q>0?'Totale '+eur(p*q):''}}
@@ -1049,6 +1082,9 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  case'stm':selMonth(+b.dataset.v);break;
  case'hday':dayInfo(b.dataset.k);break;
  case'sts':{const c=b.dataset.c,t=T[c],n=$$('.chip').length?+[...$$('.chip')].find(x=>x.dataset.c===c).textContent.replace(c,''):0;$('#ringc').innerHTML=`<b style="color:inherit">${n}</b><span>${esc(t.n)}</span>`;$$('.seg2').forEach(x=>x.classList.toggle('dim',x.dataset.c!==c));$$('.chip').forEach(x=>x.classList.toggle('on',x.dataset.c===c));break}
+ case'bk':UI.bk=b.dataset.v;keepUI();$$('[data-act=bk]').forEach(x=>x.setAttribute('aria-pressed',x===b));bchart();break;
+ case'bp':UI.bperi=b.dataset.v;keepUI();$$('[data-act=bp]').forEach(x=>x.setAttribute('aria-pressed',x===b));bchart();break;
+ case'bbar':binfo(+b.dataset.i);break;
  case'qrs':UI.qrs=b.dataset.v;keepUI();render();break;
  case'qrprint':try{window.print()}catch(e){toast('Stampa non disponibile qui')}break;
  case'metrel':metLoad(true);break;
