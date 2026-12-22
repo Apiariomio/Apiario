@@ -197,21 +197,6 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover{background:var(--wax)}
 .cd.td{outline:2.5px solid var(--ink);outline-offset:1px}
 .cd .nt{position:absolute;left:5px;bottom:5px;width:8px;height:8px;border-radius:50%;background:currentColor}
 .cd .mk{position:absolute;right:2px;bottom:2px;display:flex;gap:1px}.cd .mk i{font-style:normal;font-size:13px;line-height:1;background:#fff;border-radius:5px;padding:2px}.cd .mk i.b{background:var(--hon)}
-.cal{gap:5px}
-.cal .cd{--b:light-dark(#fffaf0,#2a2116);--e:var(--line);--f:var(--ink);position:relative;isolation:isolate;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:50%;background:var(--e);color:var(--f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:none}
-.cal .cd::before{content:"";position:absolute;inset:2px;border-radius:50%;z-index:-1;background:linear-gradient(155deg,rgba(255,255,255,.7) 0 18%,rgba(255,255,255,0) 55%),radial-gradient(circle at 50% 115%,rgba(0,0,0,.14),rgba(0,0,0,0) 60%),var(--b)}
-.cal .cd.sh{--e:color-mix(in srgb,var(--bd) 78%,#000);box-shadow:0 2px 5px color-mix(in srgb,var(--b) 50%,transparent);animation:ball .35s cubic-bezier(.3,1.5,.5,1) both}
-.cal .cd.sh[style*="--bd:#d0021b"],.cal .cd.sh[style*="--bd:#D0021B"]{--e:var(--bd)}
-.cal .cd.e{background:none}.cal .cd.e::before{display:none}
-.cal .cd .n{font-size:clamp(10px,2.8vw,12px);font-weight:700;line-height:1;margin:0;opacity:.85}
-.cal .cd.sh .n{color:inherit}.cal .cd.su:not(.sh) .n,.cal .cd.fe:not(.sh) .n{color:var(--red);opacity:1}
-.cal .cd .c{margin:1px 0 0;font:800 clamp(13px,3.7vw,17px)/1 var(--hd);letter-spacing:-.4px}
-.cal .cd .c.l3{font-size:clamp(10px,2.9vw,13px);letter-spacing:-.3px}
-.cal .cd.td{outline:2.5px solid var(--ink);outline-offset:2px}
-@keyframes ball{from{transform:scale(.5);opacity:0}}
-.cal .cd .x{position:absolute;top:-3px;left:-3px;right:auto;font-size:10px;font-weight:800;background:#e08a00;color:#fff;border-radius:7px;padding:0 3px;line-height:14px;z-index:2}
-.cal .cd .mk{right:-4px;bottom:-4px;z-index:2}.cal .cd .nt{left:1px;bottom:1px;z-index:2;box-shadow:0 0 0 1.5px var(--card)}
-.cal .cd.fe::after{top:-1px;right:-1px;z-index:2}
 .cd.fe::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#e0201b;box-shadow:0 0 0 2px var(--card)}
 .cgb{display:flex;gap:14px;align-items:stretch;background:var(--card);border:2px solid #b48ae6;border-radius:16px;padding:12px;margin:10px 0 14px;flex-wrap:wrap}
 .cgn{flex:none;width:118px;aspect-ratio:1;border-radius:14px;background:#c8a6f0;color:#24103d;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}
@@ -794,7 +779,7 @@ function monthCal(y,m){const days=new Date(y,m,0).getDate(),off=(new Date(y,m-1,
  let tot=0,nt=0,ex=0,fe=0,cnt={},nb=0,nk=0;const FL=[];
  for(let d=1;d<=days;d++){const k=ym+'-'+pad(d),c=shOf(k),t=c&&T[c],wd=(off+d-1)%7,fh=H[k],x=+S.turni.extra[k]||0,nn=S.turni.notes[k],bee=S.turni.bees[k],bk=S.turni.bike[k];
   if(c){tot+=thours(c);nt+=tnight(c);cnt[c]=(cnt[c]||0)+1;if(fh)fe+=thours(c)}ex+=x;if(bee)nb++;if(bk)nk++;if(fh)FL.push(`<b>${d}</b> ${esc(fh)}`);
-  cells+=`<button class="cd${wd===6?' su':''}${fh?' fe':''}${t?' sh':''}${k===TODAY?' td':''}" data-day="${k}"${t?` style="--b:${t.bg};--f:${t.fg};--bd:${t.bd||t.bg}"`:''} aria-label="${d} ${MESI[m-1]}${fh?', '+esc(fh):''}${t?', '+esc(t.n):''}${bee?', controllo api':''}${bk?', bici':''}"><span class="n">${d}</span><span class="c${c&&c.length>2?' l3':''}">${c||''}</span>${x?`<span class="x">+${nf(x)}</span>`:''}${nn?'<span class="nt"></span>':''}<span class="mk">${bk?'<i>🚴</i>':''}${bee?'<i class="b">🐝</i>':''}</span></button>`}
+  cells+=`<button class="cd${wd===6?' su':''}${fh?' fe':''}${t?' sh':''}${k===TODAY?' td':''}" data-day="${k}"${t?` style="background:${t.bg};color:${t.fg};border-color:${t.bd||t.bg}"`:''} aria-label="${d} ${MESI[m-1]}${fh?', '+esc(fh):''}${t?', '+esc(t.n):''}${bee?', controllo api':''}${bk?', bici':''}"><span class="n">${d}</span><span class="c">${c||''}</span>${x?`<span class="x">+${nf(x)}</span>`:''}${nn?'<span class="nt"></span>':''}<span class="mk">${bk?'<i>🚴</i>':''}${bee?'<i class="b">🐝</i>':''}</span></button>`}
  const lib=(cnt.R||0)+(cnt.CG||0)+(cnt.LP||0);
  return`<section class="mo"><h3 style="text-transform:capitalize;margin:0 0 8px">${MESI[m-1]} ${y}</h3><div class="cal">${cells}</div>
  ${FL.length?`<p class="small" style="margin:8px 0 0"><span class="fdot"></span> Festività: ${FL.join(' · ')}</p>`:''}
