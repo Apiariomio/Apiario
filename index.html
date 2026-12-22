@@ -251,6 +251,7 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover{background:var(--wax)}
 #bch rect.neg{fill:var(--red)}#bch rect.pos{fill:var(--grn)}#bch .bb rect:nth-child(2){transform-box:fill-box;transform-origin:center;animation:grow .5s cubic-bezier(.2,.8,.2,1) both}
 #bch .bb rect.pos{transform-origin:bottom}#bch .bb rect.neg{transform-origin:top}#bch .bb{cursor:pointer}#bch .bb.on rect:first-child{fill:var(--hon);opacity:.25}
 #bch .fd{font-size:12px;text-anchor:middle}#bch .mo2{font-size:12px;font-weight:800;fill:var(--ink);text-transform:capitalize}#bch .dl{font-size:10.5px;fill:var(--mute);text-anchor:middle}
+.bss{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .binfo{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--wax);min-height:44px}
 .fdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e0201b;vertical-align:0}
 .mos{display:grid;gap:26px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
@@ -747,6 +748,7 @@ function vBil(){const c=S.bil.cfg,R=brows(),ex=R.find(r=>r.d===TODAY)||{};
  <div class="card bgr"><h3>Il peso nel tempo</h3>
  <div class="seg" role="group" aria-label="Bilancia" style="margin-bottom:8px">${[['b1',c[0].nome],['b2',c[1].nome],['m','Media']].map(([k,l])=>`<button data-act="bk" data-v="${k}" aria-pressed="${(UI.bk||'b1')===k}">${esc(l)}</button>`).join('')}</div>
  <div class="seg" role="group" aria-label="Periodo" style="margin-bottom:10px">${[['14','2 settimane'],['30','1 mese'],['90','3 mesi'],['all','Stagione']].map(([k,l])=>`<button data-act="bp" data-v="${k}" aria-pressed="${(UI.bperi||'30')===k}">${l}</button>`).join('')}</div>
+ ${(UI.bperi||'30')==='all'?`<div class="bss"><label class="f" style="flex:1 1 150px"><span>Stagione dal</span><input type="date" data-bss value="${esc(S.bil.ss||'')}"></label><button class="hon" data-act="bss0" style="align-self:end">Punto zero bilance oggi</button></div><p class="mute small" style="margin:0 0 8px">${S.bil.ss?'La stagione delle bilance parte dal '+fmt(S.bil.ss)+'. ':'Ora la stagione parte dal primo dato registrato. '}Fai il punto zero a settembre, all’arrivo dell’edera: da lì vedi quanto importano per l’inverno e quanto consumano fino alla primavera. I dati vecchi restano: li rivedi cambiando la data.</p>`:''}
  <div id="bsum" class="small" style="margin-bottom:6px"></div>
  <div class="bscroll"><svg id="bch" role="img" aria-label="Andamento del peso"></svg></div>
  <div id="binfo" class="binfo"><span class="mute small">Tocca una colonna per vedere il dettaglio.</span></div>
@@ -756,7 +758,7 @@ function vBil(){const c=S.bil.cfg,R=brows(),ex=R.find(r=>r.d===TODAY)||{};
  <div class="card"><h3>Impostazioni bilance</h3><form id="fbs">${c.map((b,i)=>`<div class="fg" style="margin-bottom:12px"><label class="f"><span>Nome bilancia ${i+1}</span><input name="nome${i}" value="${esc(b.nome)}"></label><label class="f"><span>Arnia sulla bilancia</span><select name="h${i}"><option value="">Nessuna</option>${live().map(h=>`<option value="${h.id}"${h.id===b.h?' selected':''}>Arnia ${h.n}</option>`).join('')}</select></label><label class="f"><span>Scorte stimate (kg)</span><input name="sc${i}" inputmode="decimal" value="${esc(b.sc??'')}"></label><label class="f"><span>Riferite al</span><input type="date" name="scD${i}" value="${esc(b.scD||TODAY)}"></label><label class="f"><span>Scorta minima (kg)</span><input name="min${i}" inputmode="decimal" value="${esc(b.min??'')}"></label></div>`).join('')}<div class="row"><span class="sp"></span><button class="pri">Salva bilance</button></div></form></div>`}
 let PRE=[];
 let BCH=[];
-function bBuckets(){const k=UI.bk||'b1',P=UI.bperi||'30',R=brows().filter(r=>gv(r,k)!=null&&(P==='all'||diff(TODAY,r.d)<+P));if(!R.length)return{k,B:[]};
+function bBuckets(){const k=UI.bk||'b1',P=UI.bperi||'30',ss=S.bil.ss||'',R=brows().filter(r=>gv(r,k)!=null&&(P==='all'?r.d>=ss:diff(TODAY,r.d)<+P));if(!R.length)return{k,B:[]};
  const span=diff(R[R.length-1].d,R[0].d),wk=span>45,fedOn=r=>(S.bil.adj||[]).filter(a=>a.d===r.d&&(pn(a.kg)||0)>0&&/Candito|Sciroppo/.test(a.why)).reduce((t,a)=>t+(pn(a.kg)||0)*adjW(a,k),0),B=[];
  R.forEach(r=>{const key=wk?addD(r.d,-((pd(r.d).getDay()+6)%7)):r.d;let o=B[B.length-1];if(!o||o.key!==key){o={key,from:r.d,to:r.d,v:0,n:0,fed:0};B.push(o)}o.to=r.d;o.v+=gv(r,k)-adjOn(r,k);o.n++;o.fed+=fedOn(r)});
  let cum=0;B.forEach(o=>{o.v=Math.round(o.v*100)/100;cum+=o.v;o.cum=Math.round(cum*100)/100});return{k,B,wk}}
@@ -932,6 +934,7 @@ function seasonCard(){const D=live().filter(h=>!alive(h)).sort((a,b)=>a.n-b.n),A
  <label class="row" style="font-weight:600;margin:6px 0"><input type="checkbox" id="pzr" style="width:22px;height:22px">Rinumera le arnie rimaste da 1 senza buchi</label>
  <p class="mute small" style="margin:0 0 8px">Lascialo spento se i numeri sono scritti sulle arnie: i nuovi nuclei prenderanno i numeri successivi.</p>
  <div class="row"><span class="sp"></span><button class="pri" data-act="pzero"${D.length?'':' disabled'}>Fai il punto zero</button></div>
+ <div class="card" style="margin:12px 0 0;background:var(--wax)"><h3 style="font-size:17px;margin-bottom:4px">Punto zero delle bilance</h3><p class="small" style="margin:0 0 8px">${S.bil.ss?'La stagione delle bilance parte dal <b>'+fmt(S.bil.ss)+'</b>.':'La stagione delle bilance parte dal primo dato registrato.'} Di solito si fa a settembre, all’arrivo dell’edera.</p><div class="row"><span class="sp"></span><button class="hon" data-act="bss0">Punto zero bilance oggi</button></div></div>
  ${A.length?`<h3 style="font-size:18px">Archiviate</h3><ul class="hist">${A.map(h=>`<li><span class="tx"><b>Arnia ${h.n}</b>${esc(h.stato.toLowerCase())} · archiviata il ${fmt(h.arch)} · ${S.recs.filter(r=>r.h===h.id).length} registrazioni</span><button data-act="unarch" data-h="${h.id}">Ripristina</button></li>`).join('')}</ul>`:''}</div>`}
 function flCard(){const N=flNow(TODAY).filter(x=>x.p.ne||x.p.po>=2),Q=flSoon(TODAY,21);
  return`<div class="card" style="margin-top:22px;border:2px solid #7aa33a"><h3 style="margin-bottom:6px">🌼 In fiore ora attorno al Soratte</h3>
@@ -1083,7 +1086,8 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
  case'hday':dayInfo(b.dataset.k);break;
  case'sts':{const c=b.dataset.c,t=T[c],n=$$('.chip').length?+[...$$('.chip')].find(x=>x.dataset.c===c).textContent.replace(c,''):0;$('#ringc').innerHTML=`<b style="color:inherit">${n}</b><span>${esc(t.n)}</span>`;$$('.seg2').forEach(x=>x.classList.toggle('dim',x.dataset.c!==c));$$('.chip').forEach(x=>x.classList.toggle('on',x.dataset.c===c));break}
  case'bk':UI.bk=b.dataset.v;keepUI();$$('[data-act=bk]').forEach(x=>x.setAttribute('aria-pressed',x===b));bchart();break;
- case'bp':UI.bperi=b.dataset.v;keepUI();$$('[data-act=bp]').forEach(x=>x.setAttribute('aria-pressed',x===b));bchart();break;
+ case'bp':UI.bperi=b.dataset.v;keepUI();render();break;
+ case'bss0':two(b,()=>{snap();S.bil.ss=TODAY;UI.bperi='all';keepUI();commit('Punto zero bilance: la stagione riparte da oggi')},'Tocca ancora: stagione da oggi');break;
  case'bbar':binfo(+b.dataset.i);break;
  case'qrs':UI.qrs=b.dataset.v;keepUI();render();break;
  case'qrprint':try{window.print()}catch(e){toast('Stampa non disponibile qui')}break;
@@ -1122,6 +1126,7 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.dataset.ui){UI[t.dataset.ui]=t.value;keepUI();render()}
  else if(t.dataset.bw){S.bil.win=t.value==='all'?'all':+t.value;commit()}
  else if(t.dataset.set){snap();S[t.dataset.set]=t.value.trim()||'Il mio apiario';commit('Nome salvato')}
+ else if(t.dataset.bss!=null){snap();S.bil.ss=t.value||'';commit(t.value?'Stagione bilance dal '+fmt(t.value):'Stagione dal primo dato')}
  else if(t.dataset.ton!=null){snap();S.cfg.turni=t.checked;commit(t.checked?'Turni visibili':'Turni nascosti: resta solo l’apiario')}
  else if(t.dataset.ck){snap();S.cfg.checks[t.dataset.ck].on=t.checked;commit('Aggiornato')}
  else if(t.dataset.cd){snap();S.cfg.checks[t.dataset.cd].days=+t.value;commit('Intervallo aggiornato')}
