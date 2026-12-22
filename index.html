@@ -133,6 +133,20 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover{background:var(--wax)}
 .due .d{text-align:right;white-space:nowrap;font-weight:700}.due .d small{display:block;font-weight:500}
 .d.late{color:var(--red)}.d.soon{color:var(--honD)}
 .dueW{display:flex;gap:8px;align-items:center}.dueW>input{width:24px;height:24px;flex:none}.dueW>.due{margin-bottom:8px}
+/* Cera giovane: cellette chiare con bordo ambra e un filo di luce */
+.hex,.hexL{--b:light-dark(#fff3cf,#3a2b14);--e:light-dark(#e6bd62,#8a6420);position:relative;isolation:isolate;background:var(--e)}
+.hex::before,.hexL::before{content:"";position:absolute;inset:2px;z-index:-1;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(155deg,light-dark(#ffffffb3,#ffffff24) 0 20%,#fff0 58%),radial-gradient(circle at 50% 112%,light-dark(#f2b84647,#f2a51626),#f2a51600 62%),var(--b)}
+.lv-ok:is(.hex,.hexL){--b:light-dark(#fff3cf,#3a2b14);--e:light-dark(#e6bd62,#8a6420)}
+.lv-soon:is(.hex,.hexL){--b:#ffcf80;--e:#d99a35;color:#2b1a04}
+.lv-late:is(.hex,.hexL){--b:light-dark(#c2361e,#b23a26);--e:light-dark(#8f2412,#e07a66);color:#fff}
+.lv-late:is(.hex,.hexL)::before{background:linear-gradient(155deg,#ffffff2e 0 20%,#fff0 58%),var(--b)}
+.lv-dead:is(.hex,.hexL){--b:light-dark(#e2dbd0,#3b352d);--e:light-dark(#bdb3a4,#5d554a)}
+.lv-pz:is(.hex,.hexL){--b:light-dark(#fff,#efe6d6);--e:light-dark(#e6bd62,#c9a65a)}
+.hex.addh{--b:var(--bg);--e:light-dark(#e6bd62,#8a6420);background:var(--e);box-shadow:none}
+.hex.addh::before{background:var(--b)}
+.legend i[style*="--wax"]{background:light-dark(#fff3cf,#3a2b14)!important;border-color:light-dark(#e6bd62,#8a6420)}
+.legend i[style*="--org"]{background:#ffcf80!important;border-color:#d99a35}
+.pill:not(.late,.soon){background:light-dark(#fff3cf,#3a2b14)}.pill.soon{background:#ffcf80;color:#2b1a04}
 </style>
 <main id="view" aria-live="polite"></main>
 
