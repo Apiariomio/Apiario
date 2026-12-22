@@ -197,6 +197,17 @@ tr[data-act]{cursor:pointer}tr[data-act]:hover{background:var(--wax)}
 .cd.td{outline:2.5px solid var(--ink);outline-offset:1px}
 .cd .nt{position:absolute;left:5px;bottom:5px;width:8px;height:8px;border-radius:50%;background:currentColor}
 .cd .mk{position:absolute;right:2px;bottom:2px;display:flex;gap:1px}.cd .mk i{font-style:normal;font-size:13px;line-height:1;background:#fff;border-radius:5px;padding:2px}.cd .mk i.b{background:var(--hon)}
+.cal .cd{background:var(--card);border:1px solid var(--line);align-items:center;padding:3px 2px 4px;min-height:66px}
+.cal .cd .n{align-self:flex-start;margin-left:3px;line-height:1.1}
+.cal .cd.sh .n{color:var(--ink)}.cal .cd.sh.su .n,.cal .cd.sh.fe .n{color:var(--red)}
+.cal .cd .c{margin:1px auto 0}
+.cal .cd.sh .c{width:min(44px,92%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:var(--f);font-size:clamp(14px,3.9vw,18px);letter-spacing:-.5px;
+ background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 42%),radial-gradient(circle at 50% 55%,var(--b) 50%,color-mix(in srgb,var(--b) 72%,#000) 100%);
+ box-shadow:0 3px 6px color-mix(in srgb,var(--b) 45%,transparent),inset 0 0 0 2px var(--bd);animation:ball .35s cubic-bezier(.3,1.5,.5,1) both}
+.cal .cd.sh .c.l3{font-size:clamp(11px,3.1vw,14px);letter-spacing:-.3px}
+@keyframes ball{from{transform:scale(.4);opacity:0}}
+.cal .cd .x{position:absolute;top:3px;right:3px;font-size:10px;font-weight:800;background:#e08a00;color:#fff;border-radius:6px;padding:0 3px;line-height:14px}
+.cal .cd.fe .x{right:16px}
 .cd.fe::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#e0201b;box-shadow:0 0 0 2px var(--card)}
 .cgb{display:flex;gap:14px;align-items:stretch;background:var(--card);border:2px solid #b48ae6;border-radius:16px;padding:12px;margin:10px 0 14px;flex-wrap:wrap}
 .cgn{flex:none;width:118px;aspect-ratio:1;border-radius:14px;background:#c8a6f0;color:#24103d;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.1}
@@ -779,7 +790,7 @@ function monthCal(y,m){const days=new Date(y,m,0).getDate(),off=(new Date(y,m-1,
  let tot=0,nt=0,ex=0,fe=0,cnt={},nb=0,nk=0;const FL=[];
  for(let d=1;d<=days;d++){const k=ym+'-'+pad(d),c=shOf(k),t=c&&T[c],wd=(off+d-1)%7,fh=H[k],x=+S.turni.extra[k]||0,nn=S.turni.notes[k],bee=S.turni.bees[k],bk=S.turni.bike[k];
   if(c){tot+=thours(c);nt+=tnight(c);cnt[c]=(cnt[c]||0)+1;if(fh)fe+=thours(c)}ex+=x;if(bee)nb++;if(bk)nk++;if(fh)FL.push(`<b>${d}</b> ${esc(fh)}`);
-  cells+=`<button class="cd${wd===6?' su':''}${fh?' fe':''}${t?' sh':''}${k===TODAY?' td':''}" data-day="${k}"${t?` style="background:${t.bg};color:${t.fg};border-color:${t.bd||t.bg}"`:''} aria-label="${d} ${MESI[m-1]}${fh?', '+esc(fh):''}${t?', '+esc(t.n):''}${bee?', controllo api':''}${bk?', bici':''}"><span class="n">${d}</span><span class="c">${c||''}</span>${x?`<span class="x">+${nf(x)}</span>`:''}${nn?'<span class="nt"></span>':''}<span class="mk">${bk?'<i>🚴</i>':''}${bee?'<i class="b">🐝</i>':''}</span></button>`}
+  cells+=`<button class="cd${wd===6?' su':''}${fh?' fe':''}${t?' sh':''}${k===TODAY?' td':''}" data-day="${k}"${t?` style="--b:${t.bg};--f:${t.fg};--bd:${t.bd||t.bg}"`:''} aria-label="${d} ${MESI[m-1]}${fh?', '+esc(fh):''}${t?', '+esc(t.n):''}${bee?', controllo api':''}${bk?', bici':''}"><span class="n">${d}</span><span class="c${c&&c.length>2?' l3':''}">${c||''}</span>${x?`<span class="x">+${nf(x)}</span>`:''}${nn?'<span class="nt"></span>':''}<span class="mk">${bk?'<i>🚴</i>':''}${bee?'<i class="b">🐝</i>':''}</span></button>`}
  const lib=(cnt.R||0)+(cnt.CG||0)+(cnt.LP||0);
  return`<section class="mo"><h3 style="text-transform:capitalize;margin:0 0 8px">${MESI[m-1]} ${y}</h3><div class="cal">${cells}</div>
  ${FL.length?`<p class="small" style="margin:8px 0 0"><span class="fdot"></span> Festività: ${FL.join(' · ')}</p>`:''}
