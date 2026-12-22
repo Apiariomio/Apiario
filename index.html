@@ -561,8 +561,10 @@ const gv=(r,k)=>{if(k!=='m')return pn(r[k]);const m=pn(r.m);if(m!=null)return m;
 const brows=()=>[...S.bil.rows].sort((a,b)=>a.d.localeCompare(b.d));
 const sname=k=>k==='m'?'Media apiario':S.bil.cfg[k==='b1'?0:1].nome;
 function scOf(i){const c=S.bil.cfg[i],b=pn(c.sc);if(b==null)return null;const k=i?'b2':'b1';return b+brows().filter(r=>r.d>(c.scD||'')).reduce((a,r)=>a+(gv(r,k)??0),0)}
+const adjW=(a,k)=>a.k==='all'?1:k==='m'?.5:a.k===k?1:0;
+function adjOn(r,k){if(k==='m'&&pn(r.m)!=null)return 0;return(S.bil.adj||[]).filter(a=>a.d===r.d).reduce((t,a)=>t+(pn(a.kg)||0)*adjW(a,k),0)}
 function bst(k){const R=brows().filter(r=>gv(r,k)!=null);if(!R.length)return null;const L=R[R.length-1],w=S.bil.win;
- const P=R.filter(r=>w==='all'||diff(L.d,r.d)<+w).map(r=>gv(r,k)),avg=P.reduce((a,v)=>a+v,0)/P.length,C=S.bil.cfg;let sc,mn;
+ const P=R.filter(r=>w==='all'||diff(L.d,r.d)<+w).map(r=>gv(r,k)-adjOn(r,k)),avg=P.reduce((a,v)=>a+v,0)/P.length,C=S.bil.cfg;let sc,mn;
  if(k==='m'){const a=scOf(0),b=scOf(1);sc=a!=null&&b!=null?(a+b)/2:null;mn=((pn(C[0].min)??0)+(pn(C[1].min)??0))/2}else{const i=k==='b1'?0:1;sc=scOf(i);mn=pn(C[i].min)??0}
  return{L,last:gv(L,k),avg,n:P.length,sc,aut:sc!=null&&avg<-0.005?Math.max(0,(sc-mn)/-avg):null}}
 const MM={gen:1,feb:2,mar:3,apr:4,mag:5,giu:6,lug:7,ago:8,set:9,ott:10,nov:11,dic:12};
@@ -715,7 +717,7 @@ function cLoad(){const h=hv(C.list[C.i]),ex=C.ids[h.id]?S.recs.find(r=>r.id===C.
 const ADJ=[['Candito',1],['Sciroppo',1],['Melario aggiunto',1],['Melario tolto',-1],['Smielatura',-1],['Altro',0]];
 function cntStat(k){const c=S.bil.cnt;if(!c)return null;const R=brows().filter(r=>r.d>=c.start&&gv(r,k)!=null);
  const tot=R.reduce((a,r)=>a+gv(r,k),0),A=(S.bil.adj||[]).filter(a=>a.d>=c.start),aw=a=>a.k==='all'?1:k==='m'?.5:a.k===k?1:0;
- const adj=A.reduce((t,a)=>t+(pn(a.kg)||0)*aw(a),0),fed=A.filter(a=>(pn(a.kg)||0)>0&&/Candito|Sciroppo/.test(a.why)).reduce((t,a)=>t+(pn(a.kg)||0)*aw(a),0);
+ const adj=R.reduce((t,r)=>t+adjOn(r,k),0)+A.filter(a=>!R.some(r=>r.d===a.d)).reduce((t,a)=>t+(pn(a.kg)||0)*aw(a),0),fed=A.filter(a=>(pn(a.kg)||0)>0&&/Candito|Sciroppo/.test(a.why)).reduce((t,a)=>t+(pn(a.kg)||0)*aw(a),0);
  const net=tot-adj,n=R.length;return{tot,adj,fed,net,n,avg:n?net/n:0,last:R.length?R[R.length-1]:null}}
 function cntCard(){const c=S.bil.cnt,A=(S.bil.adj||[]).filter(a=>!c||a.d>=c.start).sort((a,b)=>b.d.localeCompare(a.d)),C=S.bil.cfg,nm=k=>k==='all'?'Tutte e due':k==='b1'?C[0].nome:C[1].nome;
  if(!c)return`<div class="card cnt"><h3>Contatore</h3><p class="mute small" style="margin-top:-4px">Somma giorno per giorno quanto perdono o guadagnano le bilance da una data che scegli tu: per esempio da quando dai il candito, o da quando metti i melari in primavera.</p><form id="fcs" class="row"><label class="f"><span>Parti dal</span><input type="date" name="start" value="${TODAY}" required></label><label class="f" style="flex:1 1 160px"><span>Nome (facoltativo)</span><input name="lab" placeholder="es. Candito inverno"></label><button class="hon" style="align-self:end">Avvia contatore</button></form></div>`;
@@ -729,7 +731,7 @@ function cntCard(){const c=S.bil.cnt,A=(S.bil.adj||[]).filter(a=>!c||a.d>=c.star
  <div class="row" style="margin-top:10px"><button data-act="cntreset">Riparti da oggi</button><button class="ghost danger" data-act="cntoff">Ferma contatore</button></div></div>`}
 function vBil(){const c=S.bil.cfg,R=brows(),ex=R.find(r=>r.d===TODAY)||{};
  const card=k=>{const s=bst(k);if(!s)return`<div class="kpi"><span>${esc(sname(k))}</span><p class="mute">Nessun dato.</p></div>`;
-  return`<div class="kpi"><span>${esc(sname(k))}</span><b>${sgc(s.last)} kg</b><span>del ${fmt(s.L.d)}</span><p class="small" style="margin:8px 0 0">Media ${sgc(s.avg)} kg/giorno<br>Previsione 30 gg ${sgc(s.avg*30)} kg<br>Scorte ${s.sc==null?'—':nf(s.sc)+' kg'} · autonomia ${s.aut!=null?'<b style="color:'+(s.aut<21?'var(--red)':'inherit')+'">'+Math.floor(s.aut)+' gg</b>':s.sc!=null?'stabile':'—'}</p></div>`};
+  return`<div class="kpi"><span>${esc(sname(k))}</span><b>${sgc(s.last)} kg</b><span>del ${fmt(s.L.d)}</span><p class="small" style="margin:8px 0 0">Media ${sgc(s.avg)} kg/giorno <span class="mute">(nutrimento escluso)</span><br>Previsione 30 gg ${sgc(s.avg*30)} kg<br>Scorte ${s.sc==null?'—':nf(s.sc)+' kg'} · autonomia ${s.aut!=null?'<b style="color:'+(s.aut<21?'var(--red)':'inherit')+'">'+Math.floor(s.aut)+' gg</b>':s.sc!=null?'stabile':'—'}</p></div>`};
  const inp=(nm,lab)=>`<label class="f"><span>${esc(lab)}</span><span class="row" style="flex-wrap:nowrap;gap:6px"><input name="${nm}" class="inp" inputmode="decimal" autocomplete="off" placeholder="es. −0,3" value="${esc(ex[nm]??'')}"><button type="button" data-act="flip" style="width:48px;padding:0;font-size:20px" aria-label="Cambia segno">±</button></span></label>`;
  return`<h2 class="h2">Bilance e consumi</h2>${cntCard()}<div class="card"><h3>Dati della sera</h3><form id="fb" class="fg"><label class="f"><span>Data</span><input type="date" name="d" value="${TODAY}" required></label>${inp('b1',c[0].nome+' (kg)')}${inp('b2',c[1].nome+' (kg)')}${inp('m','Media apiario (vuota = calcolata)')}<div class="row" style="grid-column:1/-1"><span class="mute small">− consumo, + importazione</span><span class="sp"></span><button class="pri">Salva giornata</button></div></form></div>
  <div class="row"><label class="f"><span>Medie sugli ultimi</span><select data-bw="1" class="inp">${[[7,'7 giorni'],[14,'14 giorni'],[30,'30 giorni'],['all','tutti i dati']].map(([v,l])=>`<option value="${v}"${String(v)===String(S.bil.win)?' selected':''}>${l}</option>`).join('')}</select></label></div>
