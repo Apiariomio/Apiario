@@ -524,7 +524,7 @@ function dues(h){if(!alive(h))return[];const out=[],R=S.recs.filter(r=>r.h===h.i
  S.bil.cfg.forEach((c,i)=>{if(c.h!==h.id)return;const s=bst(i?'b2':'b1');if(s&&s.aut!=null&&s.aut<30)out.push({h,label:'Scorte in esaurimento',due:addD(s.L.d,Math.floor(s.aut)),sub:c.nome+': circa '+nf(s.sc)+' kg'})});
  for(const p of S.prom)if(!p.done&&p.h===h.id)out.push({h,label:p.txt,due:p.data,p,sub:'promemoria'});
  return out}
-const tasks=()=>S.hives.flatMap(dues).concat(S.prom.filter(p=>!p.done&&!p.h).map(p=>({h:null,label:p.txt,due:p.data,p,sub:'tutto l’apiario'}))).sort((a,b)=>a.due.localeCompare(b.due));
+const tasks=()=>S.hives.flatMap(dues).concat(S.prom.filter(p=>!p.done&&!p.h).map(p=>({h:null,label:p.txt,due:p.data,p,sub:'tutto l’apiario'}))).sort((a,b)=>a.due.localeCompare(b.due)||(a.h?a.h.n:0)-(b.h?b.h.n:0)||String(a.label).localeCompare(b.label));
 function hl(h){if(!alive(h))return'dead';const L=dues(h).map(x=>lv(x.due));return L.includes('late')?'late':L.includes('soon')?'soon':'ok'}
 function alerts(){const A=[],on=k=>S.al.on[k],al=S.al;
  for(const h of [...S.hives].sort((a,b)=>a.n-b.n)){if(!alive(h))continue;
